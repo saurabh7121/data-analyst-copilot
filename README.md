@@ -15,10 +15,11 @@
 
 - 🗣️ **Conversational Business Intelligence**: Ask questions in plain English (*"Show top 5 products by revenue this month"*), and get instant insights without writing SQL.
 - 🛡️ **Zero-Mutation Security Architecture**: Rigorous 4-tier security pipeline enforcing Abstract Syntax Tree (AST) validation via `sqlglot`, table/column allow-lists, strict `LIMIT` enforcement, and PostgreSQL read-only database sandboxing.
-- 🤖 **Provider-Agnostic LLM Engine**: Native support for **OpenAI** (`gpt-4o`, `gpt-4o-mini`) and **Google Gemini** (`gemini-1.5-pro`, `gemini-1.5-flash`).
-- 📊 **Dynamic Auto-Visualization**: Intelligently recommends and renders interactive **Recharts** (Bar, Line, Area, Pie) and virtualized data tables.
+- 🤖 **Provider-Agnostic LLM Engine**: Native support for **Groq** (`openai/gpt-oss-120b`, `llama-3.3-70b-versatile`), **Google Gemini** (`gemini-1.5-flash`), and **OpenAI** (`gpt-4o-mini`).
+- 📊 **Dynamic Auto-Visualization**: Intelligently recommends and renders interactive **Recharts / Chart.js** (Bar, Line, Area, Pie) and virtualized data tables.
 - 💡 **Dual Explanations**: Generates a technical explanation of how the SQL functions, alongside a high-level executive summary of what the numbers mean.
 - ⚡ **Dual-Role PostgreSQL Isolation**: Complete physical separation between administrative tasks and user query execution via restricted roles.
+- 🚀 **Dual-Mode Frontend Deployment**: Includes both a modular React 18 + Vite development client and a zero-dependency dashboard served directly at `http://localhost:8000/`.
 
 ---
 

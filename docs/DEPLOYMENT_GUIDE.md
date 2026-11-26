@@ -74,10 +74,14 @@ ENVIRONMENT=development
 DEBUG=True
 PORT=8000
 
-# AI Provider ("openai" or "gemini")
-LLM_PROVIDER=openai
-OPENAI_API_KEY=sk-your-openai-api-key-here
-OPENAI_MODEL=gpt-4o-mini
+# AI Provider ("groq", "openai", or "gemini")
+LLM_PROVIDER=groq
+GROQ_API_KEY=gsk_your_groq_api_key_here
+GROQ_MODEL=llama-3.3-70b-versatile
+
+# Alternative Providers:
+# OPENAI_API_KEY=sk-...
+# OPENAI_MODEL=gpt-4o-mini
 # GEMINI_API_KEY=AIzaSy...
 # GEMINI_MODEL=gemini-1.5-flash
 

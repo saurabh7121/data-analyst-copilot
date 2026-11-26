@@ -3,11 +3,16 @@
 
 ---
 
-## 1. Database Overview
+## 1. Database Overview (Day 2 Implemented Schema)
 
-The analytical dataset for **Data Analyst Copilot** models a realistic, multi-region e-commerce enterprise. It contains transactional sales records, customer demographic segments, product catalog hierarchies, and multi-channel payment data.
+The core relational dataset for **Data Analyst Copilot** models a normalized e-commerce enterprise. It contains transactional sales records, customer demographic segments, product catalog items, and order line items.
 
-In addition to the analytical business tables, the database maintains a separate operational audit table (`query_history`) used exclusively by the application tier for monitoring, performance analysis, and session recall.
+In accordance with Phase 2 implementation, the core business tables are:
+1. `customers` (55 records across 50 cities)
+2. `products` (25 records across 5 categories)
+3. `orders` (120 orders with real e-commerce status distributions)
+4. `order_items` (250+ line items synchronized with `orders.total_amount`)
+5. Database security role: `analyst_readonly` with restricted `SELECT` privileges.
 
 ---
 

@@ -25,12 +25,14 @@ graph LR
 
 | Provider | Primary Recommended Model | Fallback / Economy Model | Context Window | Best Suited For |
 | :--- | :--- | :--- | :--- | :--- |
-| **OpenAI** | `gpt-4o` | `gpt-4o-mini` | 128k tokens | High-precision multi-table joins, complex CTEs, zero-shot accuracy |
+| **Groq (Free Tier)** | `llama-3.3-70b-versatile` | `llama-3.1-8b-instant` | 128k tokens | **Ultra-fast (<500ms) inference, generous free tier, OpenAI-compatible API** |
 | **Google Gemini** | `gemini-1.5-pro` | `gemini-1.5-flash` | 1M+ tokens | Large database schemas with dozens of tables, cost-efficient analysis |
+| **OpenAI** | `gpt-4o` | `gpt-4o-mini` | 128k tokens | High-precision multi-table joins, complex CTEs, zero-shot accuracy |
 
 ### Selection Strategy
-- **Default Production Mode**: `gpt-4o-mini` or `gemini-1.5-flash` for high-speed, cost-effective standard SQL generation (<1.5s latency).
-- **Complex Query Mode**: Automatically escalates to `gpt-4o` or `gemini-1.5-pro` if a query requires more than 3 table joins or after a first-pass syntax retry.
+- **Free / Budget Development Mode**: **Groq** (`llama-3.3-70b-versatile`) provides near GPT-4 level SQL synthesis performance with zero API cost and ultra-low latency.
+- **Default Production Mode**: `gpt-4o-mini`, `gemini-1.5-flash`, or `llama-3.3-70b-versatile` for high-speed, cost-effective standard SQL generation (<1.5s latency).
+- **Complex Query Escalation**: Automatically escalates to `gpt-4o` or `gemini-1.5-pro` if a query requires more than 3 table joins or after a first-pass syntax retry.
 
 ---
 

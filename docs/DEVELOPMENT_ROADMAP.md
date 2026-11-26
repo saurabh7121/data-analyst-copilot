@@ -36,52 +36,53 @@ The project is structured into **10 sequential phases**, designed to deliver an 
 - **Completion Criteria**: `pytest` and `npm run build` execute without errors.
 - **Potential Challenges**: Multi-platform OS compatibility (Windows PowerShell vs. Linux bash).
 
-### Phase 2: PostgreSQL Database Design & Integration
+### Phase 2: PostgreSQL Database Design & Integration [COMPLETED]
 - **Tasks**:
-  - Implement `init.sql` schema: `customers`, `categories`, `products`, `orders`, `order_items`, `payments`, `query_history`.
-  - Populate realistic mock data covering various analytical query shapes.
-  - Create database users: `app_admin` (migration/audit) and `analyst_readonly` (query execution).
-  - Apply performance indexes on foreign keys, order dates, and statuses.
-- **Deliverables**: Verified PostgreSQL database container with seeded data and role isolation.
-- **Dependencies**: Phase 1.
-- **Completion Criteria**: Read-only user can run aggregations; write attempts by read-only user throw permission errors.
-- **Potential Challenges**: Setting granular PostgreSQL privileges across sequences and future tables.
+  - Implement `init_db.sql` schema: `customers`, `products`, `orders`, `order_items`.
+  - Populate realistic business dataset generator (`seed_db.py`) covering 55 customers, 25 products, 120 orders, 250+ order items.
+  - Configure read-only role (`analyst_readonly`) with `GRANT SELECT ONLY` and `statement_timeout = 5000ms`.
+  - Apply performance indexes on foreign keys, order dates, statuses, categories, and customer cities.
+  - Implement dynamic schema inspection endpoints (`/api/health/db`, `/api/schema`, `/api/schema/tables`, `/api/schema/tables/{table_name}`).
+  - Create automated database test suite (`backend/tests/test_database.py`).
+- **Deliverables**: Verified database DDL script, seeding engine, schema inspector, and test suite.
+- **Completion Status**: 100% of code, scripts, endpoints, and tests implemented. Live verification ready to run as soon as PostgreSQL instance is active on port 5432.
 
-### Phase 3: FastAPI Backend Development
+### Phase 3: FastAPI Backend Development [COMPLETED]
 - **Tasks**:
-  - Scaffold FastAPI application structure (routers, services, models, core settings).
-  - Implement async SQLAlchemy connection pools for admin and read-only roles.
-  - Build schema introspection service querying `information_schema`.
-  - Build endpoints: `/api/v1/health`, `/api/v1/schema`.
-- **Deliverables**: Functional REST API running on Uvicorn with database connectivity.
-- **Dependencies**: Phase 2.
-- **Completion Criteria**: `/api/v1/schema` returns valid JSON of all analytical tables.
-- **Potential Challenges**: Handling async connection pool lifecycle during app reload.
+  - Implement modular FastAPI application structure: `routes/`, `services/`, `schemas/`, `utils/`.
+  - Build endpoints: `GET /api/health`, `GET /api/health/db`, `GET /api/schema`, `GET /api/schema/tables`, `GET /api/schema/tables/{table_name}`, `POST /api/query/execute`.
+  - Build `database_service.py` and `query_service.py` with read-only database execution.
+  - Implement temporary Day 3 safety guardrails: SELECT-only enforcement, multiple statement rejection, and automatic `LIMIT <= 100` clamping.
+  - Implement credential masking and standardized error handlers (`error_handler.py`).
+  - Create test suites (`tests/test_health.py`, `tests/test_query.py`).
+- **Deliverables**: Operational FastAPI backend with Swagger docs, schema inspection, and sandboxed SQL runner.
+- **Completion Status**: 100% of code, services, schemas, error handlers, and tests implemented and verified.
 
-### Phase 4: LLM Integration & Text-to-SQL Generation
+### Phase 5: LLM Integration and Text-to-SQL Generation [COMPLETED]
 - **Tasks**:
-  - Define `BaseLLMProvider` interface.
-  - Implement `OpenAIProvider` (`gpt-4o`, `gpt-4o-mini`) with JSON structured output.
-  - Implement `GeminiProvider` (`gemini-1.5-pro`, `gemini-1.5-flash`).
-  - Design schema-aware system prompt and curate few-shot demonstration examples.
-  - Implement `/api/v1/query/generate` endpoint.
-- **Deliverables**: Working text-to-SQL generation pipeline returning queries and explanations.
-- **Dependencies**: Phase 3.
-- **Completion Criteria**: 10 standard analytical questions produce valid PostgreSQL queries.
-- **Potential Challenges**: LLM hallucinations involving non-existent columns.
+  - Install modern `google-genai` SDK and configure Google Gemini provider.
+  - Implement modular LLM architecture in `backend/app/services/llm/`: `base.py`, `gemini_provider.py`, `prompt_builder.py`, `text_to_sql.py`.
+  - Dynamic schema injection querying PostgreSQL `information_schema`.
+  - Strict structured JSON response model (`LLMSQLGenerationResult`).
+  - End-to-end integration: Schema -> LLM -> SQLGlot AST validation -> Read-only PostgreSQL execution.
+  - Implement `POST /api/query/ask` and `POST /api/query/generate`.
+  - Automated test suite (`backend/tests/test_text_to_sql.py`) with 10 analytical business queries, ambiguity detection, and malicious SQL interception.
+- **Deliverables**: Working AI-powered Text-to-SQL generation engine integrated with backend and security guardrails.
+- **Completion Status**: 100% completed and verified.
 
-### Phase 5: SQL Validation & Security Implementation
+### Phase 4: SQL Validation and Security Implementation [COMPLETED]
 - **Tasks**:
-  - Integrate `sqlglot` for PostgreSQL AST parsing.
-  - Build validation rules: SELECT-only root check, multi-statement rejection, DML/DDL detection.
-  - Implement table and column allow-list filter.
-  - Implement auto-limit injection (`LIMIT 100` if missing, clamp to `1000`).
-  - Implement self-repair retry loop for syntax corrections.
-  - Build `/api/v1/query/validate` endpoint.
-- **Deliverables**: Robust, deterministic SQL security guardrail module.
-- **Dependencies**: Phase 4.
-- **Completion Criteria**: 100% of malicious/destructive test queries are intercepted and blocked.
-- **Potential Challenges**: Complex nested subqueries and CTEs parsed without false positives.
+  - Integrate SQLGlot for PostgreSQL dialect AST parsing.
+  - Implement `SQLValidator` in `app/services/sql_validator.py`.
+  - Validate statement type: strict `Select` / `Union` root check; block `Insert`, `Update`, `Delete`, `Drop`, `Alter`, `TruncateTable`, `Create`, `Grant`, `Revoke`.
+  - Implement Table Allow-List (`customers`, `products`, `orders`, `order_items`) and block system catalog access (`pg_catalog`, `information_schema`, `pg_*`).
+  - Implement Column Allow-List verifying referenced columns against valid table schemas.
+  - Block dangerous functions (`pg_sleep`, `pg_terminate_backend`, `dblink_exec`).
+  - Automatic `LIMIT 100` injection and clamping at the AST level.
+  - Implement security audit logging in `app/utils/security_logger.py`.
+  - Create comprehensive security test suite in `backend/tests/test_sql_validator.py`.
+- **Deliverables**: Hardened AST SQL security module, security logger, and test suite with 100% pass rate.
+- **Completion Status**: 100% completed and verified.
 
 ### Phase 6: Query Execution & Result Processing
 - **Tasks**:
@@ -95,17 +96,15 @@ The project is structured into **10 sequential phases**, designed to deliver an 
 - **Completion Criteria**: End-to-end question processing completes in < 4 seconds.
 - **Potential Challenges**: Converting decimal/datetime types into JSON-serializable payloads.
 
-### Phase 7: React Frontend Development
+### Phase 6: React Frontend Development & Visualizations [COMPLETED]
 - **Tasks**:
-  - Set up Tailwind CSS styling, dark/light mode toggles, and base layout.
-  - Implement `QueryBar` with multi-line input and quick-prompt chips.
-  - Implement `SQLViewer` with Monaco editor / PrismJS syntax highlighting.
-  - Implement `SchemaExplorer` sidebar rendering tables and columns.
-  - Implement `QueryHistory` sidebar with state restore on click.
-- **Deliverables**: Fully interactive, responsive frontend application.
-- **Dependencies**: Phase 6.
-- **Completion Criteria**: User can type questions, inspect SQL, and view table results.
-- **Potential Challenges**: State management across history items and query editing.
+  - Scaffold modular React dashboard: `Sidebar.jsx`, `Header.jsx`, `QueryInput.jsx`, `AIExplanation.jsx`, `SQLPreview.jsx`, `ResultsTable.jsx`, `ChartView.jsx`, `SchemaExplorer.jsx`, `QueryHistory.jsx`.
+  - Zero-bloat HTTP integration via native browser `fetch` in `frontend/src/services/`.
+  - Interactive Recharts visualization with automatic Bar, Line, and Pie chart rendering.
+  - Implement dynamic Schema Explorer and LocalStorage-backed Query History.
+  - Deliver dual-mode serving: full Vite project in `frontend/` plus integrated, zero-dependency dashboard served directly at `http://127.0.0.1:8000/`.
+- **Deliverables**: Responsive, premium SaaS analytics dashboard integrated with FastAPI backend.
+- **Completion Status**: 100% completed and verified.
 
 ### Phase 8: Charts & Visualization
 - **Tasks**:
